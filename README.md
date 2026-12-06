@@ -1,62 +1,84 @@
-# Consumer Lending Risk Insights Through Data-Driven Analytics
+# 💳 Consumer Lending Risk Insights Through Data-Driven Analytics
 
-An end-to-end **Exploratory Data Analysis (EDA)** and **Statistical Hypothesis Testing** project analyzing **307,505** consumer loan applications and historical borrowing records to uncover the primary drivers of loan default and design actionable credit-risk policies.
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Data%20Analysis-Pandas%20%7C%20NumPy-150458?logo=pandas&logoColor=white)
+![Statistics](https://img.shields.io/badge/Hypothesis%20Testing-SciPy%20%7C%20Statsmodels-green)
+![Jupyter](https://img.shields.io/badge/Notebook-Jupyter-F37626?logo=jupyter&logoColor=white)
 
----
-
-## Business Objective
-Consumer finance lenders face a dual risk: approving high-risk applicants increases default losses, while overly strict rules reject creditworthy borrowers. This project evaluates customer demographics, income stability, loan structure, external credit bureau scores, and prior application history to:
-* Identify statistically significant behavioral and financial indicators of loan default (`TARGET = 1`).
-* Benchmark current portfolio performance against industry standards (`5.00%` target default rate).
-* Deliver data-driven underwriting, risk-based pricing, and verification recommendations.
+> **Can historical borrowing behavior and external bureau signals predict who will default before a single rupee is disbursed?**  
+> An end-to-end **Exploratory Data Analysis (EDA)** and **Statistical Hypothesis Testing** investigation across **307,505 consumer loan applications** and historical credit records—built to help credit risk teams cut bad-loan losses without turning away creditworthy borrowers.
 
 ---
 
-## Datasets Used
-1. **`credit_risk_applicants.csv`** (`307,511` rows × `122` columns) — Current loan applications containing demographics, income, requested credit, annuity, employment tenure, housing conditions, external bureau scores (`EXT_SOURCE_1/2/3`), and repayment target (`TARGET`).
-2. **`credit_risk_previous_loans.csv`** — Historical loan applications linked via `SK_ID_CURR`, used to engineer prior application counts, approval counts, refusal counts (`PREV_REFUSED_COUNT`), and historical refusal rates.
-3. **`credit_risk_metadata.csv`** — Data dictionary defining feature semantics and variable types.
+## 📊 Executive Snapshot: Portfolio at a Glance
 
-*(Note: Raw `.csv` files are excluded from this repository due to GitHub's 100 MB file-size limit; all processed outputs, tables, and visualizations are preserved inside `Consumer_Lending_Risk_EDA.ipynb`.)*
-
----
-
-## Analytical Workflow
-1. **Data Cleaning & Feature Engineering (`Section 2`)**
-   * Dropped sparse columns (`>47%` missing) while preserving high-signal predictors (`EXT_SOURCE_1`, `LIVINGAREA_AVG`) and removed 20 redundant `FLAG_DOCUMENT_*` columns.
-   * Resolved invalid categorical entries (`XNA` / `Unknown` → `307,505` clean records) and imputed missing occupation/suite values meaningfully.
-   * Corrected the `DAYS_EMPLOYED = 365243` sentinel anomaly (`NaN`), converted age and employment tenure to years, capped extreme `AMT_INCOME_TOTAL` outliers at the **99th percentile (`472,500`)**, and median-imputed `<1%` numeric nulls.
-   * Engineered domain financial ratios (`CREDIT_INCOME_RATIO`, `ANNUITY_INCOME_RATIO`, `CREDIT_GOODS_RATIO`, `CREDIT_TERM_YEARS`) and aggregated historical loan behavior from `credit_risk_previous_loans.csv` (`307,505 × 64` final dataset).
-2. **Exploratory Data Analysis (`Section 3`)**
-   * **Univariate Analysis:** Income, credit amount, age, annuity, education level, and employment duration.
-   * **Bivariate Analysis:** Default rate comparisons across credit size, income groups/types, housing types, occupation categories, and `EXT_SOURCE_1/2/3`.
-   * **Multivariate & Correlation Analysis:** `Income × Credit × Default`, `Age × Occupation × Default`, `Housing Conditions × External Scores`, and numeric correlation heatmaps.
-3. **Statistical Hypothesis Testing (`Section 4`, $\alpha = 0.05$)**
-   * Formal validation using Welch's two-sample t-tests, one-sample and two-sample proportion Z-tests, and Chi-Square tests of independence.
+| Metric | Portfolio Finding | Risk & Business Implication |
+| :--- | :--- | :--- |
+| **Applications Analyzed** | **307,505** clean records (`64` engineered features) | Merged current applications with aggregated prior loan histories |
+| **Portfolio Default Rate** | **8.07%** (`24,825` defaults) | Exceeds the **5.00%** industry benchmark by **+3.07%** (~9,450 excess defaults) |
+| **Prior Refusal Penalty** | **11.01%** vs. **6.73%** default rate | Applicants with past loan rejections carry **~64% higher relative risk** |
+| **Top Predictive Signal** | `EXT_SOURCE_1 / 2 / 3` (`r = -0.155` to `-0.179`) | Defaulters score **0.11 points lower** on average (`0.411` vs. `0.524`) |
+| **Highest-Risk Segment** | Young (`20–30`) manual/service earners (`<200k` income) | Low-skill laborers hit **17.16%** default; renters hit **12.31%** |
 
 ---
 
-## Key Findings & Hypothesis Test Results ($\alpha = 0.05$)
+## 🎯 The Business Challenge
+Consumer finance lenders walk a tightrope between two costly mistakes:
+1. **Approving High-Risk Applicants** → Direct principal write-offs and rising portfolio default exposure.
+2. **Rejecting Creditworthy Borrowers** → Lost interest revenue and customer churn.
 
-| # | Hypothesis Question | Statistical Test | Key Metrics / Comparison | Test Statistic & p-value | Decision & Business Takeaway |
+Acting as a **Credit Risk Data Analyst**, this project translates raw customer demographics, loan structures, housing conditions, external credit bureau scores, and prior application histories into **statistically validated underwriting rules**.
+
+---
+
+## 🗂️ Data Architecture & Engineering Pipeline
+1. **`credit_risk_applicants.csv`** (`307,511 × 122`) — Applicant demographics, income, requested credit, annuity, occupation, housing metrics, external bureau scores (`EXT_SOURCE_1/2/3`), and repayment outcome (`TARGET`).
+2. **`credit_risk_previous_loans.csv`** — Historical loan applications aggregated per customer (`SK_ID_CURR`) to capture repeat borrowing and rejection patterns.
+3. **`credit_risk_metadata.csv`** — Feature definitions and domain context.
+
+### 🔧 Key Data Cleaning & Feature Engineering Highlights
+* **Smart Missing-Value Filtering:** Dropped features with `>47%` missingness while retaining `EXT_SOURCE_1` and `LIVINGAREA_AVG` for high-signal risk modeling, and stripped 20 low-utility `FLAG_DOCUMENT_*` columns.
+* **Anomaly & Outlier Remediation:** Fixed the `DAYS_EMPLOYED = 365243` (~1,000-year pensioner/unemployed sentinel) anomaly (`NaN`), converted negative day counters into `AGE_YEARS` and `EMPLOYMENT_YEARS`, and capped extreme income outliers at the **99th percentile (`472,500`)**.
+* **Domain Ratio Engineering:** Built repayment-stress indicators (`CREDIT_INCOME_RATIO`, `ANNUITY_INCOME_RATIO`, `CREDIT_GOODS_RATIO`, `CREDIT_TERM_YEARS`) plus behavioral history features (`PREV_APP_COUNT`, `PREV_APPROVED_COUNT`, `PREV_REFUSED_COUNT`, `PREV_REFUSAL_RATE`).
+
+*(Note: Raw `.csv` datasets exceed GitHub's 100 MB limit and are excluded; all outputs, tables, and charts are preserved inside [`Consumer_Lending_Risk_EDA.ipynb`](Consumer_Lending_Risk_EDA.ipynb).)*
+
+---
+
+## 🔍 Top Discovery Highlights from EDA
+* **💰 Income Stability Beats Raw Income:** Salaried `Working` applicants under `200k` default at **~10.0%**, whereas `Pensioners` (**5.39%**) and `State servants` (**5.75%**) remain low-risk across every income bracket.
+* **📦 Loan Size Isn't the Culprit—Proportionality Is:** Defaulters actually take *smaller* median loans (`497,520` vs. `517,788`). Default risk spikes when lower/mid-income borrowers take mid-sized loans (`250k–750k`) with high debt-to-income ratios.
+* **👷 Age × Occupation Compounding Risk:** Younger borrowers (`20–30`) in manual and service roles face the steepest default rates—led by **Low-skill Laborers (`17.16%`)** and **Young Drivers (`14.52%`)**—while `Accountants` (`4.83%`) and `Managers` (`6.21%`) stay well below average.
+* **🏠 Housing Stability Matters:** Borrowers in `Rented apartments` (**12.31%**) and living `With parents` (**11.70%**) default at **1.5×** the portfolio average (`8.07%`).
+
+---
+
+## 🧪 Statistical Hypothesis Testing ($\alpha = 0.05$)
+
+| # | Business Question | Statistical Test | Evidence & Metrics | Statistic & p-value | Verdict & Business Action |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Is the company's default rate higher than the 5.00% industry benchmark?** | Right-Tailed One-Sample Proportion Z-Test | **Company:** `8.07%` (`24,825 / 307,505`)<br>**Benchmark:** `5.00%` | `Z = 62.5535`<br>`p < 0.0001` | **Reject $H_0$** — Portfolio default rate exceeds the 5.00% benchmark by **+3.07%** (~9,450 excess defaults). |
-| **2** | **Do previous loan rejections predict higher current default probability?** | Right-Tailed Two-Proportion Z-Test | **Prior Refusal:** `11.01%` (`10,623 / 96,496`)<br>**No Refusal:** `6.73%` (`14,202 / 211,009`) | `Z = 40.3712`<br>`p < 0.0001` | **Reject $H_0$** — Prior refusals increase default probability by **+4.28 percentage points** (~63.6% higher relative risk). |
-| **3** | **Do defaulters have significantly lower external credit scores (`EXT_SOURCE_2`)?** | Left-Tailed Two-Sample Welch's t-test | **Defaulters:** Mean `0.4109` (SD `0.2131`)<br>**Non-Defaulters:** Mean `0.5235` (SD `0.1862`) | `t = -80.52`<br>`p < 0.0001` | **Reject $H_0$** — `EXT_SOURCE_2` provides strong risk separation (`-0.1126` mean gap). |
-| **4** | **Are education level and default correlated?** | Chi-Square Test of Independence | `NAME_EDUCATION_TYPE` vs. `TARGET` | Significant ($p < 0.05$) | **Reject $H_0$** — Lower/secondary education tiers default at significantly higher rates than higher education graduates. |
-| **5** | **Do demographic & income factors impact default rates?** | Two-Proportion Z-Test / Welch's t-test | Gender (`M` vs. `F`), Income & Stability | Significant ($p < 0.05$) | **Reject $H_0$** — Income stability (`Pensioner` `5.39%` vs. `Working` `9.59%`), younger age (`20–30`), and manual/service roles strongly influence risk. |
+| **1** | **Is the portfolio default rate above the 5.00% industry benchmark?** | Right-Tailed One-Sample Proportion Z-Test | **Portfolio:** `8.07%` (`24,825 / 307,505`)<br>**Benchmark:** `5.00%` | `Z = 62.5535`<br>`p < 0.0001` | **Reject $H_0$** — Tighten risk cutoffs to eliminate ~9,450 excess defaults. |
+| **2** | **Do prior loan rejections predict higher default risk?** | Right-Tailed Two-Proportion Z-Test | **Prior Refusal:** `11.01%`<br>**No Refusal:** `6.73%` | `Z = 40.3712`<br>`p < 0.0001` | **Reject $H_0$** — Use `PREV_REFUSED_COUNT` as a primary behavioral red flag. |
+| **3** | **Do defaulters have lower external bureau scores (`EXT_SOURCE_2`)?** | Left-Tailed Two-Sample Welch's t-test | **Defaulters:** `0.4109` (SD `0.2131`)<br>**Non-Defaulters:** `0.5235` (SD `0.1862`) | `t = -80.52`<br>`p < 0.0001` | **Reject $H_0$** — Anchor credit scorecards around composite `EXT_SOURCE` tiers. |
+| **4** | **Are education level and default correlated?** | Chi-Square Test of Independence | `NAME_EDUCATION_TYPE` vs. `TARGET` | Significant ($p < 0.05$) | **Reject $H_0$** — Apply stricter affordability checks on lower/secondary tiers. |
+| **5** | **Do income & gender significantly affect default rates?** | Welch's t-test / Two-Proportion Z-Test | Income & Gender (`M` vs. `F`) segments | Significant ($p < 0.05$) | **Reject $H_0$** — Pair income verification with employment type rather than income alone. |
 
 ---
 
-## Actionable Credit Policy Recommendations
-1. **Automated Underwriting Cutoffs:** Flag applicants with **`EXT_SOURCE_2 < 0.40`** and **`PREV_REFUSED_COUNT >= 2`** for senior review or decline, and enforce stricter Credit-to-Income caps on mid-sized loans (`250k–750k`) for borrowers earning under `200k`.
-2. **Tiered Customer Profiling:** Fast-track low-risk borrowers (`PREV_REFUSED_COUNT == 0`, `EXT_SOURCE_2 > 0.55`, stable salaried/pensioner profiles) while applying step-up credit limits for moderate-risk applicants.
-3. **Risk-Based Interest Pricing:** Link APR bands to composite `EXT_SOURCE` scores and prior refusal history so higher-risk segments are priced for expected loss while low-risk customers receive competitive rates.
-4. **Targeted Documentation & Employment Verification:** Require 6 months of bank statements and secondary bureau pulls when `EXT_SOURCE` scores are missing or `PREV_REFUSED_COUNT > 0`, and verify employment tenure (`<1 year`) for high-volatility occupations (`Low-skill Laborers`, `Drivers`).
+## 🚀 Actionable Credit Policy Roadmap
+1. **Automated Underwriting Guardrails:** Trigger mandatory senior review or decline when **`EXT_SOURCE_2 < 0.40`** AND **`PREV_REFUSED_COUNT >= 2`**, and cap `CREDIT_INCOME_RATIO` on `250k–750k` loans for earners under `200k`.
+2. **Three-Tier Borrower Segmentation:**
+   * **Tier A (Fast-Track):** Zero prior refusals, `EXT_SOURCE_2 > 0.55`, stable salaried/pensioner profile → Instant approval & higher limits.
+   * **Tier B (Step-Up):** Single prior refusal or mid-range bureau score (`0.40–0.55`) → Reduced initial ticket size with limit upgrades after 6 on-time payments.
+   * **Tier C (High Scrutiny):** Multiple refusals (`11.01%` default segment) or `EXT_SOURCE_2 < 0.40` → Manual underwriting & stricter caps.
+3. **Risk-Based APR Pricing:** Replace flat interest rates with tiered APR bands tied to `EXT_SOURCE` composite scores and prior refusal history.
+4. **Targeted Verification:** Require 6 months of bank statements, secondary bureau pulls, and employment tenure checks (`<1 year`) only for Tier B/C or thin-file (`EXT_SOURCE` missing) applicants—keeping onboarding frictionless for safe borrowers.
 
 ---
 
-## Tech Stack
-* **Language:** Python 3
-* **Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scipy`, `statsmodels`
-* **Environment:** Jupyter Notebook
+## 🛠️ Tech Stack & Repository Contents
+* **Core Stack:** `Python 3` · `Pandas` · `NumPy` · `Matplotlib` · `Seaborn` · `SciPy` · `Statsmodels` · `Jupyter Notebook`
+* **Deliverables:**
+  * [`Consumer_Lending_Risk_EDA.ipynb`](Consumer_Lending_Risk_EDA.ipynb) — Full cleaning pipeline, univariate/bivariate/multivariate EDA, correlation analysis, hypothesis tests, and credit strategy.
+  * `Problem Statement.docx` — Case study objectives and analytical specifications.
+  
